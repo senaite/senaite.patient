@@ -4,6 +4,7 @@ Changelog
 1.6.0 (unreleased)
 ------------------
 
+- #140 Fix patient name in sample CSV exports
 - #139 Add functions to read the patient data in calculations
 - #136 Fix AttributeError on dynamic results range when the site has no patient fields
 - #138 Fix a new site cannot be created since #137
