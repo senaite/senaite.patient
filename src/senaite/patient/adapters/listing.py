@@ -145,7 +145,8 @@ class SamplesListingAdapter(object):
             patient_view_url = "{}/@@view".format(patient_url)
             patient_view_url = get_link(
                     patient_view_url, sample_patient_fullname)
-            item["Patient"] = patient_view_url
+            # Preserve the patient name for CSV exports
+            item["replace"]["Patient"] = patient_view_url
 
     @viewcache
     def get_patient_by_mrn(self, mrn):
