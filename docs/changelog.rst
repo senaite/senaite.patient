@@ -4,6 +4,7 @@ Changelog
 1.6.0 (unreleased)
 ------------------
 
+- #141 Fix sample reindexed when a child is added to it
 - #140 Fix patient name in sample CSV exports
 - #139 Add functions to read the patient data in calculations
 - #136 Fix AttributeError on dynamic results range when the site has no patient fields
