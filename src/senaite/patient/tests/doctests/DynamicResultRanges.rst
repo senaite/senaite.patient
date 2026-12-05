@@ -86,6 +86,7 @@ Needed imports:
     >>> from plone.namedfile.file import NamedBlobFile
     >>> from senaite.patient.api import get_birth_date
     >>> from six import StringIO
+    >>> from zope.container.contained import notifyContainerModified
     >>> from zope.lifecycleevent import modified
 
 Functional Helpers:
@@ -320,3 +321,41 @@ And if the age is 40y or above 40y, fallback to `[48, 70]`:
 Restore to the initial ranges:
 
     >>> ds.specs_file = original_data
+
+
+Contents of the sample
+......................
+
+The ranges are not set again when only the contents of the sample change, e.g.
+when a results report is stored in it. For an adult female:
+
+    >>> sample = new_sample([Ht], specification=specification)
+    >>> sampled = sample.getDateSampled()
+    >>> ht = sample["Ht"]
+    >>> dob = get_birth_date("30y", on_date=sampled)
+    >>> edit(sample, DateOfBirth=dob, Sex="f")
+    >>> get_range(ht)
+    ('36', '48')
+
+The sex changed without notifying it is kept until the sample is modified:
+
+    >>> sample.getField("Sex").set(sample, "m")
+    >>> notifyContainerModified(sample)
+    >>> get_range(ht)
+    ('36', '48')
+
+    >>> modified(sample)
+    >>> get_range(ht)
+    ('39', '54')
+
+An analysis added to the sample afterwards gets the range of the patient on
+its own:
+
+    >>> Hb = api.create(bika_setup.bika_analysisservices, "AnalysisService",
+    ...                 title="Hemoglobin", Keyword="Hb", Category=category)
+    >>> sample = new_sample([Hb], specification=specification)
+    >>> edit(sample, DateOfBirth=dob, Sex="m")
+    >>> sample.setAnalyses([Hb, Ht])
+    >>> ht = sample["Ht"]
+    >>> get_range(ht)
+    ('39', '54')
