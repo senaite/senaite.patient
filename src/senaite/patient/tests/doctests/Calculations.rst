@@ -41,6 +41,7 @@ Needed imports:
     >>> from plone.app.testing import TEST_USER_ID
     >>> from senaite.core.api.calculation import is_allowed_module
     >>> from senaite.patient import calc
+    >>> from zope.container.contained import notifyContainerModified
     >>> from zope.lifecycleevent import modified
 
 Functional helpers:
@@ -466,6 +467,22 @@ e.g. a result entered by hand:
     >>> edit(sample, Sex="m")
     >>> double.getResult()
     '5'
+
+Nor are the results recalculated when only the contents of the sample change,
+e.g. when a results report is stored in it. The sex changed without notifying
+it is kept until the sample is modified:
+
+    >>> sample = new_sample([CRE, EGFR], DateOfBirth=dob, Sex="f")
+    >>> set_creatinine(sample, "1.0")
+    >>> egfr = get_analysis(sample, "EGFR")
+    >>> sample.getField("Sex").set(sample, "m")
+    >>> notifyContainerModified(sample)
+    >>> egfr.getFormattedResult()
+    '69'
+
+    >>> modified(sample)
+    >>> egfr.getFormattedResult()
+    '92'
 
 
 Dependent results

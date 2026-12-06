@@ -31,6 +31,7 @@ from senaite.patient import calc
 from senaite.patient import check_installed
 from senaite.patient import logger
 from senaite.patient import messageFactory as _
+from zope.container.interfaces import IContainerModifiedEvent
 
 
 @check_installed(None)
@@ -66,6 +67,10 @@ def on_object_created(instance, event):
 def on_object_edited(instance, event):
     """Event handler when a sample was edited
     """
+    # a child was added, removed or renamed, e.g. a results report, but the
+    # data of the sample is unchanged
+    if IContainerModifiedEvent.providedBy(event):
+        return
     update_patient(instance)
     # update results ranges so dynamic specs are recalculated
     update_results_ranges(instance)
