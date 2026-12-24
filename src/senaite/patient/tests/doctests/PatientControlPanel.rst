@@ -18,6 +18,8 @@ Needed Imports:
     >>> from bika.lims import api
     >>> from plone.app.testing import setRoles
     >>> from plone.app.testing import TEST_USER_ID
+    >>> from Products.CMFCore.Expression import Expression
+    >>> from senaite.patient.upgrade.v01_06_000 import import_controlpanel
     >>> from six.moves.urllib.parse import urlencode
 
 Functional Helpers:
@@ -29,6 +31,14 @@ Functional Helpers:
     >>> def open_controlpanel():
     ...     browser.open(controlpanel_url)
     ...     return browser.getForm(id="form", index=0)
+
+    >>> def get_configlet():
+    ...     controlpanel = api.get_tool("portal_controlpanel")
+    ...     configlets = controlpanel.listActions()
+    ...     return [c for c in configlets if c.getId() == "senaite.patient"][0]
+
+    >>> def get_icon_expr():
+    ...     return get_configlet().icon_expr.text
 
     >>> def set_gender_visible(form, visible):
     ...     control = form.getControl(name="form.widgets.gender_visible:list")
@@ -128,4 +138,29 @@ Restore the setting:
     >>> set_gender_visible(form, True)
     >>> form.getControl(name="form.buttons.save").click()
     >>> get_gender_visible()
+    True
+
+
+The icon of the control panel
+.............................
+
+CMFCore rewrites the icon expression of a control panel that has no expression
+type, such as `string:`, when it lists the control panels. That is a write
+while a page renders, which plone.protect refuses on every visit. So the icon
+expression of the patient control panel has one:
+
+    >>> icon_expr = "string:${portal_url}/senaite_theme/icon/patient"
+    >>> get_icon_expr() == icon_expr
+    True
+
+A site installed before has an icon expression without one:
+
+    >>> get_configlet().icon_expr = Expression("senaite_theme/icon/patient")
+    >>> get_icon_expr()
+    'senaite_theme/icon/patient'
+
+The upgrade step imports the control panel again, with the expression type:
+
+    >>> import_controlpanel(api.get_tool("portal_setup"))
+    >>> get_icon_expr() == icon_expr
     True
