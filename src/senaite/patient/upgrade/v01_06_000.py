@@ -139,3 +139,15 @@ def drop_patientfolder_ordering_annotations(tool):
     ann.pop("plone.folder.ordered.pos", None)
     patients._p_changed = True
     logger.info("Dropping IOrdering annotations from PatientFolder [DONE]")
+
+
+def import_controlpanel(tool):
+    """Import the patient configlet again
+
+    CMFCore rewrites the icon expression of a configlet that has no expression
+    type when it lists the control panels. That is a write while the page
+    renders, which the CSRF protection refuses on every visit.
+    """
+    logger.info("Import the patient configlet ...")
+    tool.runImportStepFromProfile(profile, "controlpanel")
+    logger.info("Import the patient configlet [DONE]")
